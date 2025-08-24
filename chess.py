@@ -151,6 +151,23 @@ def enemy_attacks(side_white_flag):
                 attacks.add(cell)
     return attacks
 
+def checkmate(side_white):
+    all_moves = []
+    for x in range(8):
+        for y in range(8):
+            if board[x][y] == ".":
+                continue
+            if side_white and board[x][y].isupper():
+                moves = get_moves(board, x, y)
+                moves = filter_legal_moves(moves, (x, y), side_white)
+                all_moves.extend(moves)
+            elif not side_white and board[x][y].islower():
+                moves = get_moves(board, x, y)
+                moves = filter_legal_moves(moves, (x, y), side_white)
+                all_moves.extend(moves)
+    return len(all_moves) == 0
+
+
 def is_check(side_white_flag=True):
 
     king = "K" if side_white_flag else "k"
@@ -206,29 +223,41 @@ def start_game():
     global side_white
     print_board(board)
     while True:
-        pos = list(input("Choose your piece(e2): "))
+        if side_white:
+            print("White")
+        else:
+            print("Black")
+        pos = list(input("Choose your piece: "))
         x = int(pos[1]) - 1
         y = change_letter(pos[0])
         current = (x, y)
-
-        moves = get_moves(board, x, pos[0])
-        moves = filter_legal_moves(moves, current, side_white)
-
-        print_moves(moves)
-        if not moves:
-            print("No legal moves for this piece.")
-            continue
-
-        step = list(input("Your move(e4): "))
-        step_cor = (int(step[1]) - 1, change_letter(step[0]))
-
-        if update_board(moves, step_cor, current):
-            side_white = not side_white
-            if is_check(side_white):
-                print("Check!")
+        if (board[x][y].isupper() and not side_white) or (board[x][y].islower() and side_white):
+            print("You cant move enemy piece!")
         else:
-            print("invalid move")
+            moves = get_moves(board, x, pos[0])
+            moves = filter_legal_moves(moves, current, side_white)
 
-        print_board(board)
+            print_moves(moves)
+            if not moves:
+                print("No legal moves for this piece.")
+                continue
+
+            step = list(input("Your move: "))
+            step_cor = (int(step[1]) - 1, change_letter(step[0]))
+
+            if update_board(moves, step_cor, current):
+                side_white = not side_white
+                if is_check(side_white):
+                    if checkmate(side_white):
+                        print("Checkmate!")
+                        break
+                    print("Check!")
+                else:
+                    if checkmate(side_white):
+                        print("Stalemate!")
+            else:
+                print("invalid move")
+
+            print_board(board)
 
 start_game()
